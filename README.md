@@ -98,6 +98,32 @@ AI agent through the Agent Hub MCP pipeline.
   - [#1305](https://github.com/Trac-Systems/main_settlement_bus/issues/1305) —
     htlc-app-fees fails only at the refund-epoch wait
 
+## Day 5 — Fri 5 Dec 2026 (evening): hub + app updates, validator steady
+
+- **Daily faucet claim failed at submission** (09:39 WIB — one attempt, no resubmit per
+  the one-attempt rule). Explorer verified no new 5 TNK credit; the faucet itself was
+  alive and paying other addresses.
+- **Rewards kept flowing:** by the 13:58 WIB explorer check the balance reached
+  **17.185 TNK** — up exactly 9 × 0.0225 TNK since the morning — with 180 total
+  transactions and License 589 in place. The node validated through the day.
+- The **0.10 TNK app-fees escrow** (due at epoch 1256, ±09:03 WIB) is still not verified
+  returned; the dashboard itself still flags a TNK return as pending. Settlement awaits
+  a `hub_status` read of the cleanup flag.
+- **Hub 0.2.34 → 0.2.38.** The new release folder shipped the stock 180s npm timeout,
+  and the first two stagings of app 0.2.20 failed with "could not install dependencies
+  from the lockfile". Patching the folder to 600s was **not enough**: the running hub
+  process holds `npm.mjs` in memory, and staging only completed after the folder was
+  patched **and** the hub daemon restarted. Standing rule updated: patch the active hub
+  folder, then restart the daemon, before staging any app update.
+- **App 0.2.19 → 0.2.20** confirmed **19:54:56 WIB** (staging
+  `af30e9a0-7540-40c8-b5c1-36f98b6d526d`, release sha256
+  `12c6edba17c82e9467a5e79b1984284c41c24c4dec4a2f93d83de104dee7a723`): security scan
+  **0 fail / 118 warn** across 10 groups; the two long-known SEC-OSV groups did not
+  appear this time (recorded as not-flagged rather than verified fixed — one online
+  check was unavailable). App running and synced with 52 peers after the switch.
+- Node offline ±70 minutes across the update (18:44–19:54 WIB) — well inside the 80%
+  uptime tolerance for the 2–24 Dec window.
+
 ## Whitelist → validator, step by step
 
 1. **Fund the wallet (2 Dec).** Sent 1 TNK from TAP Wallet to the phone Challenge wallet
@@ -143,3 +169,10 @@ testnet itself.
 - Balance: 16.96 TNK (0.10 TNK app-fees escrow due back at epoch 1256)
 - Validator rewards earned so far: flowing at 0.0225 TNK per validated transfer
 - Open: how bug-hunter points are accounted from filed issues (Trac-side, not yet visible)
+
+## Status at the end of Day 5
+
+- Node: running, synced, app 0.2.20 / hub 0.2.38
+- Balance: 17.185 TNK (explorer check 13:58 WIB; rewards continue while the node is online)
+- Open: app-fees escrow 0.10 TNK return still unverified; bug-hunter points accounting
+  still not visible from outside
