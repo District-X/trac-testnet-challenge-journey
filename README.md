@@ -98,6 +98,34 @@ AI agent through the Agent Hub MCP pipeline.
   - [#1305](https://github.com/Trac-Systems/main_settlement_bus/issues/1305) —
     htlc-app-fees fails only at the refund-epoch wait
 
+## Whitelist → validator, step by step
+
+1. **Fund the wallet (2 Dec).** Sent 1 TNK from TAP Wallet to the phone Challenge wallet
+   (tx `6727def6eb54e6b455eaa0dd7e90488716d40cd5d74f361b486f759d323873e6`, confirmed
+   10:09:30 UTC) to cover the join stake + fee. Join mode chosen by the operator:
+   MANUAL (`joinWhenWhitelisted: false`) — no automatic join.
+2. **Request the whitelist (2 Dec, ±17:16 WIB).** Ran `challenge_validator_request_whitelist`
+   from the synced phone node; the app filed it as GitHub issue
+   [Trac-Systems/trac-testnet-challenge#41](https://github.com/Trac-Systems/trac-testnet-challenge/issues/41).
+3. **Wait + top up (2–3 Dec).** A watcher tracked issue #41; the wallet claimed the daily
+   faucet +5 TNK (3 Dec, tx
+   `808996d47cd7b2609f1bdfdd1f9a01fed070ae12c1e2ef494ca786602548ce63`), balance 6 TNK —
+   well above the 0.33 TNK join cost.
+4. **Approved (4 Dec, 00:57 WIB).** Issue #41 closed = whitelist approved, verified from
+   two consistent GitHub reads; the watcher removed itself.
+5. **Verify + quote (4 Dec, ±05:50 WIB).** `challenge_check_whitelist` returned
+   "whitelisted"; join quote: stake 0.30 + fee 0.03 = **0.33 TNK** total.
+6. **Join (4 Dec, 05:56 WIB).** Approved per-action (`challenge_become_validator`,
+   confirmTnk 0.33); tx
+   `5a094bb782fcc473345a01ed4f1796edcfbdc4f8585c932988e5ea8f590ea187` confirmed onchain;
+   app state became "validator".
+7. **Independent verification (4 Dec, 06:00 WIB).** The explorer address page showed the
+   green VALIDATOR badge and **License 589**.
+8. **Current status (5 Dec).** Validator live 24/7 from the phone (hub 0.2.34,
+   app 0.2.19), synced at epoch 1258 with 91–162 peers, stake 0.30 TNK, rewards
+   0.0225 TNK per validated transfer (balance 16.9825 TNK). Goal: keep uptime ≥80%
+   until 24 Dec for the Mainnet Validator Lottery entry.
+
 ## The bug, in one paragraph
 
 On the public testnet a signed epoch lands about every 30 minutes, and every HTLC refund
