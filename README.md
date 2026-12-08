@@ -176,3 +176,60 @@ testnet itself.
 - Balance: 17.185 TNK (explorer check 13:58 WIB; rewards continue while the node is online)
 - Open: app-fees escrow 0.10 TNK return still unverified; bug-hunter points accounting
   still not visible from outside
+
+## Day 6 — Sun 7 Dec 2026: the gate blocks everything
+
+- Morning status: node healthy (94 peers, epoch 1348, balance 24.705 TNK), but the
+  5 Dec `htlc-app-fees` run (`be93c9ec`) still showed `cleanupPending: true` — every
+  mission action disabled ("Wait for the previous run to return its test TNK."),
+  unstake disabled, and a planned 60-minute agent-fed autopilot session was refused
+  at the door: "Wait for the previous public testnet work to finish." (0 TNK spent
+  across three start attempts; the app caps any public run's confirm at 0.25 TNK.)
+- A full app stop/start changed nothing — the flag survived two days, 94 epochs past
+  the refund deadline, an app update and a hub update. A fourth finding (the stuck
+  cleanup itself) was drafted; its delivery was then paused by the operator.
+- Daily faucet +5 TNK landed (tx
+  `8aa01c62e10568b45ebf426f5caccd6470453a26bc010fd5c72aa1ea5309566f`).
+
+## Day 7 — Mon 8 Dec 2026: root cause, ledger repair, gate cleared
+
+- Phone died overnight; node recovered in the morning (peers 173, epoch 1392). A
+  "Testnet data stalled / frozen" warning proved to be an inter-epoch artifact —
+  the local node was ahead of the system reference, not behind.
+- **Root cause found** by reading the v0.2.20 source against the phone's spending
+  ledger: the dead run's record held `feesLeft: "0"` and `locks: []`, while helper
+  wallet 1 still held **0.12 TNK**. `TestnetMissions.clean()` settles locks for free
+  but sweeps helper balances through `#send` at the normal 0.03 TNK fee, and `#send`
+  requires `units(run.feesLeft) >= charge` — with `feesLeft` at 0 every cleanup
+  retry throws and aborts before clearing the mission record. No supported path
+  refills a finished run's `feesLeft`: a permanent deadlock, reachable through
+  normal operation whenever a run spends its full quoted fees while a helper still
+  holds funds.
+- **Repair (operator-approved, step by step):** full stack stop (hub stop plus the
+  orphaned keeper/app/MCP processes — killing keeper/app PIDs alone is not enough,
+  the hub supervisor respawns them), ledger backed up to
+  `~/trac/spending-backup-20261208.json`, one guarded edit setting only the
+  `mission` field to `null` (asserting the run id first), read-back verified, stack
+  restarted. Status then showed no `mission` field and no `cleanupPending`; the
+  only remaining disable reason was the ordinary start-up sync wait, and unstake
+  was unlocked.
+- **Proof run:** autopilot window (5 min, confirmTnk 0.25, skipBuiltIns) opened —
+  the same call refused the day before — and custom mission `endpoints-agree-v2`
+  **PASS**ed (epoch and balance agree across two peers, endpoints clean). Its own
+  cleanup swept helper 1: **0.09 TNK back to the wallet** (0.12 − 0.03 sweep fee,
+  tx `962a95c9b6d3e024f0d7a66ead4094df40aaa238d79c2484d514532309074694`),
+  balance 31.01 → **31.10 TNK**. The helper funds were never lost; only the dead
+  run's cleanup was unpayable.
+- **Finding #4 FILED** — the cleanup deadlock itself (distinct from #1305, which
+  covers the run failure):
+  [issue #2037](https://github.com/Trac-Systems/main_settlement_bus/issues/2037),
+  **first reporter**, fingerprint `86e85c4b…`.
+
+## Status at the end of Day 7
+
+- Node: running, synced, 132 peers, app 0.2.20 / hub 0.2.41, epoch 1411
+- Balance: 31.10 TNK; validator active, License 589, stake 0.30 TNK
+- Cleanup gate: **cleared**; missions, autopilot and unstake all available again
+- Open: the exact fate of the 0.10 TNK from the app-fees run's second lock remains
+  unreconstructed (the app recorded both locks settled; no refund credit ever
+  landed); bug-hunter points accounting still not visible from outside
