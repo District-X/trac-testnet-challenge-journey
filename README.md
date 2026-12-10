@@ -308,5 +308,6 @@ testnet itself.
   verified; that the morning backlog drained later in the day is the
   natural reading, not a directly observed fact.
 - The claim was therefore queued, not rejected — the epoch-batch payout
-  worker eventually reached it. The support report drafted for Trac's
-  Discord was never needed and was not sent.
+  worker eventually reached it. A support report with this evidence was
+  posted to the Trac Discord #validators channel at 16:17 WIB, before the
+  payout landed.
