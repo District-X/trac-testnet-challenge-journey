@@ -292,3 +292,21 @@ testnet itself.
   11:53:48 WIB)
 - Open: whether the accepted claim ever lands, and what selects claims per batch
   (server-side, not observable)
+
+## Day 8 addendum — the 5 TNK landed, 10 hours later
+
+- The claim accepted at 10:29 WIB was finally paid at **20:38:52 WIB**
+  (13:38:52 UTC) — **10 hours 10 minutes** after acceptance. Payout tx
+  `6f8546e5fd5093b58359a34d21c72f9227a984187e7cbca84521315cab4a64b5`
+  (type 13, 5 TNK, treasury → operator wallet), verified on the explorer.
+- Balance **31.595 → 36.6175 TNK** (the +5.0225 delta includes one routine
+  0.0225 TNK validator reward in the same interval), 382 transactions.
+- Treasury throughput recovered by the evening: totalCount **58,300** at
+  11:58 WIB → **58,875** at 20:41 WIB — 575 payouts in under nine hours,
+  against 5 payouts in the two morning hours (09:38–11:40). The five most
+  recent treasury rows were all stamped 20:40:56 WIB. The counts are
+  verified; that the morning backlog drained later in the day is the
+  natural reading, not a directly observed fact.
+- The claim was therefore queued, not rejected — the epoch-batch payout
+  worker eventually reached it. The support report drafted for Trac's
+  Discord was never needed and was not sent.
