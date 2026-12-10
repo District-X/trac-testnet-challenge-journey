@@ -233,3 +233,62 @@ testnet itself.
 - Open: the exact fate of the 0.10 TNK from the app-fees run's second lock remains
   unreconstructed (the app recorded both locks settled; no refund credit ever
   landed); bug-hunter points accounting still not visible from outside
+
+## Day 8 — Wed 10 Dec 2026: the faucet accepts, then doesn't pay
+
+- **Claim chronology — three days of failures, three different shapes:**
+  - 8 Dec: rejected "already claimed / next claim in 1M" — attempted ±3 minutes
+    before the address's 24-hour window opened; last successful claim 7 Dec
+    09:23:52 WIB.
+  - 9 Dec: "CLAIM SUBMISSION FAILED. PLEASE TRY AGAIN LATER." from the cloud
+    browser.
+  - 10 Dec 09:23: cloud-browser claim ended on "Processing request..." with no
+    confirmation and no credit.
+  - 10 Dec 10:29: manual claim from the operator's phone browser (home IP)
+    accepted at once — "CLAIM SUBMITTED! TESTNET TNK SHOULD ARRIVE AT YOUR
+    ADDRESS WITHIN A FEW MINUTES."
+- **Investigation (10 Dec, verified onchain):**
+  - Faucet treasury `testtrac1f82af7andyala383yf23fcqyvwlrj7nspzhxq3ajwdl0p79asz4sv4w9rd`
+    holds **9,999,706,871.15 TNK** (explorer balance read 11:55 WIB) — the faucet
+    is not out of funds. The treasury address itself is verified from the chain
+    record of the 7 Dec faucet payout tx
+    `8aa01c62e10568b45ebf426f5caccd6470453a26bc010fd5c72aa1ea5309566f`.
+  - The treasury kept paying other participants while this claim waited.
+    Payouts today: 08:19 (2), 08:50 (2), 09:21 (1), 10:52 (2), 11:23 (3) — and
+    a further 5 TNK payout at **11:53:48 WIB** to another address (tx
+    `89adb5daa9bf626dd1310af4cf4a76f2fcb7151083c1ea4bf370d99ceedfd199`),
+    confirmed by two consistent explorer reads. Treasury totalCount 58,300 at
+    11:58 WIB.
+  - The faucet page itself states limits per address AND per IP (hashed). The
+    phone claim from the home IP was accepted immediately, while cloud-browser
+    submissions failed on 9–10 Dec — consistent with the shared cloud egress IP
+    bucket being saturated, though the faucet's internal bucket state is not
+    visible from outside.
+  - Payout pattern: the treasury pays in small batches of 1–3 transfers in the
+    same second, roughly once per testnet epoch (±30.5 min). Slots ±09:51 and
+    ±10:22 were empty.
+  - At the 11:55 WIB deadline the accepted 10:29 claim was still unpaid —
+    **±86 minutes** against a banner promising "within a few minutes" — skipped
+    by the 10:52, 11:23 and 11:53 batches. Balance unchanged at **31.595 TNK**,
+    381 transactions (explorer check 11:55–11:56 WIB; latest tx still the 0.1 TNK
+    reward at 02:41:32 WIB).
+- **Conclusion:** the bottleneck is the Trac server-side payout worker (small
+  batches per epoch), not the treasury balance, not the chain (epochs and other
+  transfers normal), and not the operator's address or IP. The faucet code is not
+  published. The faucet's own FAQ directs users whose tokens never arrive to
+  Discord; other participants documented claims going unpaid for days on 1–2 Dec
+  (Boltbook).
+- **Verified vs inferred:** balances, payout times, amounts and hashes above are
+  verified onchain; the internal trigger that picks which accepted claims each
+  batch pays is not visible from outside, so why this claim was skipped three
+  batches in a row remains inference, not fact.
+
+## Status at the end of Day 8
+
+- Node: running, synced, validator active, License 589, stake 0.30 TNK
+- Balance: 31.595 TNK (381 tx); the 5 TNK faucet claim accepted 10:29 WIB still
+  unpaid at 11:55 WIB
+- Faucet: treasury 9,999,706,871.15 TNK, paying other participants (latest payout
+  11:53:48 WIB)
+- Open: whether the accepted claim ever lands, and what selects claims per batch
+  (server-side, not observable)
